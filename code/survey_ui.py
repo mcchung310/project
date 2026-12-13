@@ -12,7 +12,7 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from survey_cleaner import AGREE, POSITIVE_COLS, reverse_code
+from survey_cleaner import AGREE, COMFORT, POSITIVE_COLS, reverse_code
 
 CLEAN_FILE = "cache/survey_clean.csv"
 SUMMARY_FILE = "cache/generation_summary.csv"
@@ -50,9 +50,10 @@ FREQ_ORDER = ["Never", "Less than once a month", "A few times a month",
               "Several times a day"]
 
 CHAPTERS = ["1. Start here", "2. Who we asked", "3. How we measured it",
-            "4. Who's most skeptical?", "5. Is it a real difference?",
-            "6. It depends on the task", "7. Does using AI change things?",
-            "8. What it all means", "9. Explore the data yourself"]
+            "4. How we measured comfort", "5. Who's most skeptical?",
+            "6. Is it a real difference?", "7. It depends on the task",
+            "8. Does using AI change things?", "9. What it all means",
+            "10. Explore the data yourself"]
 
 
 # ---------------------------------------------------------
@@ -65,7 +66,8 @@ def load_csv(filename: str) -> pd.DataFrame:
 
 
 def load_everything():
-    """Load all four cache files, or stop the app with instructions if one is missing."""
+    """Load all four cache files, or stop the app with instructions if 
+    one is missing."""
     try:
         return (load_csv(CLEAN_FILE), load_csv(SUMMARY_FILE),
                 load_csv(TESTS_FILE), load_csv(TASKS_FILE))
@@ -89,7 +91,7 @@ def bar_by_generation(df: pd.DataFrame, score: str, ylabel: str, you=None):
         series1.bar_label(bars, fmt="%.2f", label_type="center", color="#1a1a1a", fontweight="bold")
     if you is not None:
         series1.axhline(you, color="#333333", linestyle="--", linewidth=2, label=f"You ({you:.2f})")
-        series1.legend(loc="upper left", frameon=False)
+        series1.legend(loc="upper right", frameon=False)
     series1.set_ylim(1, 5)
     series1.set_xlabel("")
     series1.set_ylabel(ylabel)
@@ -124,33 +126,39 @@ def next_back_buttons():
 # THE CHAPTERS
 # ---------------------------------------------------------
 def start_here(survey, summary):
-    st.header("Do younger people trust AI more?")
-    st.write("Most people assume the answer is yes. Younger people grew up with phones and the "
-             "internet, so they must be fine with AI too. **We wanted to check if that's actually true.**")
-    st.subheader("Wait, what counts as AI here?")
-    st.write("Not robots. We mean computer programs that make decisions or create things that "
-             "people used to do. You probably already run into it every day:")
+    st.title("Do Younger People Trust AI More?")
+    st.write("Most people assume the answer is yes since younger generations grew up on phones and the "
+             "internet, and are therefore more versed and trusting in technology, so they must be fine with AI too ... Right? "
+             "**The following study looks at if that's actually true.**")
+    st.header("AI Defined")
+    st.write("In 2026, AI can mean many things. So, for our survey, we gave one shared definition of generative AI:")
+    st.write("Artificial Intelligence (AI) is a broad term for computer systems that can perform tasks with human-like " 
+             "intelligence, such as understanding language, recognizing images, learning from data, reasoning, and " 
+             "making decisions. Modern AI often works by finding patterns in large amounts of data and using those " 
+             "patterns to generate predictions or responses.")
+    st.caption("Stanford Institute for Human-Centered Artificial " 
+             "Intelligence. (n.d.). What is artificial intelligence (AI)? Retrieved November 3, 2026, " 
+             "from https://hai.stanford.edu/ai-definitions/what-is-artificial-intelligence-ai")
     c1, c2, c3 = st.columns(3)
     c1.info("🎵 **Picking your next song** on Spotify or the next video on TikTok")
     c2.info("💼 **Reading job applications** and deciding who gets an interview")
     c3.info("🩺 **Helping doctors** spot illnesses in scans and test results")
-    st.write("Tools like ChatGPT that write emails or answer questions are AI too.")
+
     st.subheader("Why does it matter how people feel about it?")
     st.write("- AI gets things wrong sometimes, so people need to know **when to trust it and when to question it**.\n"
              "- If one age group trusts it too easily, that's who needs the most help learning to double-check it.\n"
              "- If one group doesn't trust it at all, they could miss out on tools that help.")
-    st.subheader("Our question")
+    st.subheader("Research Question")
     st.success("**How does skepticism toward AI differ across generations: "
                "Gen Z, Millennials, Gen X, and Boomers?**")
     st.caption("Skeptical = doubtful. Someone who's skeptical of AI doesn't fully trust it and wants proof before relying on it.")
-    st.write(f"To find out, my IST 414 group surveyed **{len(survey)} adults**. "
-             "Click **Next** to see who they were.")
+    st.write(f"To find out, we surveyed **{len(survey)} adults**. "
+             "Click **Next** to explore the results.")
 
 
 def who_we_asked(survey, summary):
     st.header("Who we asked")
-    st.write("A **generation** is a group of people born around the same time. "
-             "We split everyone into four:")
+    st.caption(f"**{len(survey)}** adults across four **generations**")
     table = summary.copy()
     table["Born"] = table["generation"].map(lambda g: GEN_INFO[g][0])
     table["Age now"] = table["generation"].map(lambda g: GEN_INFO[g][1])
@@ -160,7 +168,7 @@ def who_we_asked(survey, summary):
                  hide_index=True)
 
     smallest = summary.sort_values("n").iloc[0]
-    st.warning(f"⚠️ **Heads up:** only **{int(smallest['n'])} {smallest['generation']}s** answered. "
+    st.warning(f"⚠️ **NOTE** that only **{int(smallest['n'])} {smallest['generation']}s** answered. "
                "With that few people, their averages can jump around a lot. "
                "Keep that in mind on every chart.")
 
@@ -179,20 +187,12 @@ def who_we_asked(survey, summary):
 def how_we_measured(survey, summary):
     st.header("How we measured skepticism")
     st.write("You can't measure skepticism with a ruler, so we asked people how much they agreed "
-             "with statements about AI. Each answer turns into a number from 1 to 5:")
+             "with statements about AI on a scale of 1-5 (**Likert scale**)")
     scale = pd.DataFrame({"Answer": list(AGREE.keys()), "Number": list(AGREE.values())})
     st.dataframe(scale, hide_index=True)
-    st.write("This kind of question is called a **Likert scale** (say *LICK-ert*).")
 
-    st.subheader("One catch: some statements point the other way")
-    st.write("Agreeing with *\"I fear AI\"* means you're **more** skeptical. "
-             "But agreeing with *\"I trust AI\"* means you're **less** skeptical. "
-             "To make every number mean the same thing, we flip the positive ones: 5 becomes 1, 4 becomes 2, and so on.")
-    st.write("Then we average all 7 answers into one **skepticism score**: "
-             "**1 = loves AI, 5 = very doubtful.**")
-
-    st.subheader("🧪 Try it yourself")
-    st.write("Answer the same 7 statements and see where you'd land.")
+    st.subheader("Try it yourself")
+    st.write("Answer the same 7 statements given to our participants and see where you'd land.")
     answers = {}
     for col, text in STATEMENTS.items():
         answers[col] = st.select_slider(text, options=list(AGREE.keys()),
@@ -203,14 +203,45 @@ def how_we_measured(survey, summary):
     your_score = sum(numbers.values()) / len(numbers)
     st.metric("Your skepticism score", f"{your_score:.2f} / 5")
     st.pyplot(bar_by_generation(survey, "skep_score", "Skepticism score (1-5)", you=your_score))
-    st.caption("Dashed line = you. Bars = each generation's average.")
+    st.caption("Dashed line = your score  |  Bars = each generation's average from the survey")
 
+def how_we_measured_comfort(survey, summary):
+    st.header("How we measured comfort")
+    st.write("Skepticism is about how people *feel* about AI in general. But we also wanted to know "
+             "what they'd actually *let it do*. So we listed 7 real jobs AI can do and asked: "
+             "**\"How comfortable would you be with AI doing this?\"**")
+    st.write("Each answer turns into a number from 1 to 5:")
+    scale = pd.DataFrame({"Answer": list(COMFORT.keys()), "Number": list(COMFORT.values())})
+    st.dataframe(scale, hide_index=True)
+
+    st.subheader("The 7 tasks")
+    st.write("Some are small and everyday. Others are a much bigger deal if AI gets it wrong:")
+    tasks = pd.DataFrame({"Task": [t[0] for t in TASKS.values()],
+                          "Type of task": [t[1] for t in TASKS.values()]})
+    st.dataframe(tasks, hide_index=True)
+
+    st.info("**Watch the direction.** The two scores run opposite ways:\n\n"
+            "- **Skepticism score:** higher = *more* doubtful of AI\n"
+            "- **Comfort score:** higher = *more* okay with AI\n\n"
+            "So someone who doesn't trust AI would have a **high** skepticism score and a **low** comfort score.")
+
+    st.subheader("🧪 Try it yourself")
+    st.write("How comfortable would you be with AI doing each of these?")
+    numbers = []
+    for col, (text, kind) in TASKS.items():
+        answer = st.select_slider(text, options=list(COMFORT.keys()),
+                                  value="Moderately comfortable", key=f"comfort_{col}")
+        numbers.append(COMFORT[answer])
+    your_score = sum(numbers) / len(numbers)
+    st.metric("Your comfort score", f"{your_score:.2f} / 5")
+    st.pyplot(bar_by_generation(survey, "comfort_score", "Comfort score (1-5)", you=your_score))
+    st.caption("Dashed line = your score  |  Bars = each generation's average from the survey")
 
 def who_is_most_skeptical(survey, summary):
-    st.header("Who's most skeptical?")
-    choice = st.radio("Show me:", ["Skepticism score (the 7 statements)",
-                                   "Comfort score (letting AI do 7 tasks)"], horizontal=True)
-    if choice.startswith("Skepticism"):
+    st.header("Who's most...")
+    choice = st.radio("", ["Skeptical?",
+                           "Comfortable?"], horizontal=True)
+    if choice.startswith("Skeptical"):
         score, label, col = "skep_score", "Skepticism score (1-5, higher = more doubtful)", "skep_mean"
     else:
         score, label, col = "comfort_score", "Comfort score (1-5, higher = more comfortable)", "comfort_mean"
@@ -228,9 +259,6 @@ def who_is_most_skeptical(survey, summary):
         st.write(f"- **Most comfortable:** {top['generation']} ({top[col]:.2f})\n"
                  f"- **Least comfortable:** {bottom['generation']} ({bottom[col]:.2f})")
     gen_z = summary.set_index("generation").loc["Gen Z"]
-    st.info(f"**Notice Gen Z.** The youngest group isn't the most relaxed about AI. "
-            f"Their skepticism score is {gen_z['skep_mean']:.2f} and their comfort score is "
-            f"{gen_z['comfort_mean']:.2f}, which is not what the \"young people love tech\" idea predicts.")
 
 
 def is_it_real(survey, summary, tests):
@@ -271,7 +299,7 @@ def is_it_real(survey, summary, tests):
 
 
 def depends_on_task(survey, summary, tasks):
-    st.header("It depends on what AI is doing")
+    st.header("Comfort Task Breakdown")
     st.write("We asked how comfortable people would be letting AI do 7 different jobs, "
              "from **1 = not comfortable at all** to **5 = extremely comfortable**.")
 
@@ -411,14 +439,16 @@ elif chapter == CHAPTERS[1]:
 elif chapter == CHAPTERS[2]:
     how_we_measured(survey, summary)
 elif chapter == CHAPTERS[3]:
-    who_is_most_skeptical(survey, summary)
+    how_we_measured_comfort(survey, summary)
 elif chapter == CHAPTERS[4]:
-    is_it_real(survey, summary, tests)
+    who_is_most_skeptical(survey, summary)
 elif chapter == CHAPTERS[5]:
-    depends_on_task(survey, summary, tasks)
+    is_it_real(survey, summary, tests)
 elif chapter == CHAPTERS[6]:
-    using_ai(survey, summary)
+    depends_on_task(survey, summary, tasks)
 elif chapter == CHAPTERS[7]:
+    using_ai(survey, summary)
+elif chapter == CHAPTERS[8]:
     what_it_means(survey, summary, tests)
 else:
     explore(survey)
