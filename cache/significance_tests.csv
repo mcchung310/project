@@ -1,0 +1,15 @@
+score,comparison,p_value,p_adjusted,significant
+skep_score,All 4 generations (ANOVA),0.0063,0.0063,True
+skep_score,Gen Z vs Millennial,0.0002,0.0014,True
+skep_score,Gen Z vs Gen X,0.2295,0.6885,False
+skep_score,Gen Z vs Boomer,0.8,0.9489,False
+skep_score,Millennial vs Gen X,0.0009,0.0045,True
+skep_score,Millennial vs Boomer,0.0822,0.3287,False
+skep_score,Gen X vs Boomer,0.4744,0.9489,False
+comfort_score,All 4 generations (ANOVA),0.0011,0.0011,True
+comfort_score,Gen Z vs Millennial,0.0123,0.0738,False
+comfort_score,Gen Z vs Gen X,0.4272,0.8544,False
+comfort_score,Gen Z vs Boomer,0.106,0.4239,False
+comfort_score,Millennial vs Gen X,0.0267,0.1336,False
+comfort_score,Millennial vs Boomer,0.5678,0.8544,False
+comfort_score,Gen X vs Boomer,0.138,0.4239,False
