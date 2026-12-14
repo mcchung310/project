@@ -99,7 +99,6 @@ def reverse_code(score):
     """Flip a 1-5 score: 5 -> 1, 4 -> 2, 3 stays 3."""
     return 6 - score
 
-
 def clean_survey(df: pd.DataFrame) -> pd.DataFrame:
     """Run every cleaning step on the raw survey and return the clean table."""
     df = rename_columns(df)

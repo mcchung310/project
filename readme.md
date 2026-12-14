@@ -1,55 +1,14 @@
-# IST356 Project
+# IST356 FINAL Project ~ Meena Chung
 
-This is an **empty project repository**. Fork it to start your IST356 project. It has the same development environment as the course repository and the assignments, so everything you used in class (Python, pandas, Streamlit, FastAPI, Playwright, Jupyter, pytest) is ready to go.
+This final project turns survey data, collected from another iSchool class about AI Skepticism into a data pipeline and an interactive story for easy comprehension. In the survey, people answered questions about whether they fear or trust AI and how comfortable they'd be letting AI do things like write emails, screen job applications, or drive a car (using Likert Scales). This pipeline cleans the raw Google Forms export, turns the answers into numbers, builds a skepticism score and a comfort score for each person, and saves a clean CSV. Then, a Streamlit app walks the user through the results sectioned into "chapters" through an interactive style showcase. The app is written so someone with no background in AI, data or research can follow it. It answers the question: how does skepticism toward AI differ across Gen Z, Millennials, Gen X, and Boomers?
 
-**Project details, requirements, what to turn in, and the rubric are in the syllabus:**
-https://mafudge.github.io/ist356/syllabus.html#project
+# How to Install and Run
+1. Clone the repo and open it in VS Code in a container
+2. Run the pipeline from the repository root ~ running "python code/survey_cleaner.py" first and "streamlit run code/survey_ui.py" next. OR run using the Run and Debug tab
+3. Run the tests using "pytest tests" or testing tab
 
-## Getting Started
+# Data Sources
+1. AI attitudes survey collected through Google Forms in November 2026 and saved as data/survey_raw.xlsx. Participants were 18+ and gave consent. There are no names or emails in the data, and the pipeline drops the timestamp, consent column, and open-ended answers from the cleaned output. This export has 129 responses.
 
-1. Fork this repository to your own GitHub account.
-2. Open your fork in a GitHub Codespace, or clone it and choose **Reopen in Container** in VS Code (you need Docker Desktop). It uses the same `mafudge/ist356` image as the course.
-3. If your project needs a package the image doesn't have, add it to `requirements.txt`. It is installed when the container is created, or you can run `pip install -r requirements.txt` yourself.
-
-## Folder Layout
-
-| Folder / File | What goes there |
-| --- | --- |
-| `code/` | Your project's Python code. `code/project.py` is a small example; replace it with your own. |
-| `tests/` | Your tests. `test_unit.py` and `test_smoke.py` are examples to copy. |
-| `cache/` | Files your programs save, such as data you download and the output of each pipeline step. |
-| `requirements.txt` | Any extra packages your project needs. |
-
-## Running Your Code
-
-These are the same launch configurations as the course repo. From the VS Code **Run and Debug** panel, open a file and choose:
-
-- **Python Debugger: Current File** runs the open file as a Python program.
-- **Streamlit Run: Current File** runs the open file as a Streamlit app.
-- **FastAPI Run: Current File** runs the open file as a FastAPI app with auto-reload.
-
-From a terminal, run the commands from the repository root:
-
-```bash
-python code/project.py
-streamlit run code/your_app.py
-```
-
-## Running Tests
-
-The tests work the same way as in the assignments. Use the **Testing** panel in VS Code, or run this from the repository root:
-
-```bash
-pytest tests
-```
-
-There are two kinds of example tests:
-
-- **Unit tests** (`tests/test_unit.py`) check one function at a time on small inputs you can work out by hand.
-- **Smoke tests** (`tests/test_smoke.py`) run a whole program and check that it finishes without crashing.
-
-`conftest.py` makes the modules in `code/` importable from your tests (`from project import word_count`). It also runs every test from the repository root, so paths like `cache/data.csv` work the same in your tests and your programs.
-
-## Your README
-
-When you turn in your project, replace this file with your own `README.md`. See the syllabus for what it must include.
+# AI Statement
+I used Claude to help me with some of my code for this assignment to explain errors I ran into, such as starting off with loading the wrong data file which obviously was giving an error, a missing output folder, and pytest not finding my tests. I also used the code inside of VS Code to help me when writing the functions for the survey_cleaner. Also for some help with streamlit syntax - like setting up the sidebar that allowed me to have info on different pages and adding warning/note boxes and the sliders for the try it yourself part. 
